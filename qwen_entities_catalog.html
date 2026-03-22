@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen Entity Catalog</title>
+  <style>
+    :root {
+      --bg: #efe8dd;
+      --paper: #fff9f1;
+      --card: #fffdf8;
+      --ink: #1f1b16;
+      --muted: #6c6258;
+      --line: #d8cab9;
+      --accent: #0f6c5c;
+      --accent-2: #b44b2a;
+      --accent-3: #395c91;
+      --shadow: 0 18px 45px rgba(42, 30, 18, 0.12);
+      --radius: 24px;
+      --font-head: Georgia, "Times New Roman", serif;
+      --font-body: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(180, 75, 42, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(15, 108, 92, 0.14), transparent 34%),
+        linear-gradient(180deg, #f7f2eb 0%, var(--bg) 100%);
+    }
+    .page {
+      width: min(1320px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+    .hero {
+      background: linear-gradient(140deg, rgba(255, 250, 242, 0.94), rgba(248, 240, 229, 0.96));
+      border: 1px solid rgba(216, 202, 185, 0.8);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-family: var(--font-head);
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 0.96;
+    }
+    .hero p {
+      max-width: 860px;
+      margin: 14px 0 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr auto;
+      gap: 14px;
+      align-items: center;
+      margin: 18px 0;
+    }
+    .search, .stats, .filter-box {
+      background: rgba(255, 252, 246, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(42, 30, 18, 0.06);
+    }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+    }
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+    .stats {
+      white-space: nowrap;
+      padding: 14px 18px;
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .filters {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .filter-box {
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+    .filter-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: #faf4ec;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .chip.secondary.active {
+      background: var(--accent-3);
+      border-color: var(--accent-3);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid rgba(216, 202, 185, 0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #e9dfd1;
+    }
+    .content {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .title {
+      margin: 0;
+      font-family: var(--font-head);
+      font-size: 28px;
+      line-height: 1.04;
+    }
+    .meta, .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill, .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #faf4ec;
+      font-size: 12px;
+    }
+    .summary {
+      margin: 0;
+      color: #3f372f;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn-source { background: transparent; border-color: var(--line); color: var(--ink); }
+    .empty {
+      display: none;
+      padding: 34px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 20px, 1320px); padding-top: 18px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <span class="eyebrow">Photogeo + Qwen</span>
+      <h1 id="hero-title">Каталог сущностей</h1>
+      <p>
+        Каталог собран из page-level датасета через локальный Qwen. Здесь сущности уже разложены на места, маршруты, туры и экскурсии, с картинками, тегами и краткими описаниями.
+      </p>
+    </section>
+
+    <section class="toolbar">
+      <label class="search">
+        <span>Поиск</span>
+        <input id="search" type="search" placeholder="Название, тег, описание">
+      </label>
+      <div class="stats" id="stats">Загрузка...</div>
+    </section>
+
+    <section class="filters">
+      <div class="filter-box">
+        <span class="filter-label">Тип</span>
+        <div class="chips" id="type-filters"></div>
+      </div>
+      <div class="filter-box">
+        <span class="filter-label">Теги</span>
+        <div class="chips" id="tag-filters"></div>
+      </div>
+    </section>
+
+    <section class="grid" id="grid"></section>
+    <section class="empty" id="empty">Ничего не найдено. Попробуйте сменить фильтр или запрос.</section>
+  </div>
+
+  <script src="./qwen_entities_catalog_data.js"></script>
+  <script>
+    const data = window.QWEN_ENTITY_CATALOG_DATA || { title: "Каталог", count: 0, tags: [], types: [], items: [] };
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("empty");
+    const stats = document.getElementById("stats");
+    const heroTitle = document.getElementById("hero-title");
+    const searchInput = document.getElementById("search");
+    const typeFilters = document.getElementById("type-filters");
+    const tagFilters = document.getElementById("tag-filters");
+
+    heroTitle.textContent = data.title || "Каталог сущностей";
+
+    let activeType = "all";
+    let activeTag = "all";
+    let searchQuery = "";
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function createFilterButton(label, value, currentValue, onClick, extraClass = "") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip" + (extraClass ? " " + extraClass : "") + (value === currentValue ? " active" : "");
+      button.textContent = label;
+      button.addEventListener("click", () => onClick(value));
+      return button;
+    }
+
+    function renderFilterChips() {
+      typeFilters.innerHTML = "";
+      tagFilters.innerHTML = "";
+
+      typeFilters.appendChild(createFilterButton("Все типы", "all", activeType, (value) => {
+        activeType = value;
+        renderAll();
+      }, "secondary"));
+
+      data.types.forEach((typeItem) => {
+        typeFilters.appendChild(createFilterButton(typeItem.label, typeItem.key, activeType, (value) => {
+          activeType = value;
+          renderAll();
+        }, "secondary"));
+      });
+
+      tagFilters.appendChild(createFilterButton("Все теги", "all", activeTag, (value) => {
+        activeTag = value;
+        renderAll();
+      }));
+
+      data.tags.slice(0, 80).forEach((tag) => {
+        tagFilters.appendChild(createFilterButton(tag, tag, activeTag, (value) => {
+          activeTag = value;
+          renderAll();
+        }));
+      });
+    }
+
+    function matchesFilters(item) {
+      if (activeType !== "all" && item.type !== activeType) {
+        return false;
+      }
+      if (activeTag !== "all" && !(item.tags || []).includes(activeTag)) {
+        return false;
+      }
+      if (!searchQuery) {
+        return true;
+      }
+      const haystack = [
+        item.title,
+        item.description,
+        item.typeLabel,
+        ...(item.tags || []),
+        item.sourceTitle
+      ].join(" ").toLowerCase();
+      return haystack.includes(searchQuery);
+    }
+
+    function createCard(item) {
+      const image = item.imageUrl
+        ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.title) + '">'
+        : "";
+      const tags = (item.tags || []).map((tag) => '<span class="tag">' + escapeHtml(tag) + "</span>").join("");
+      const sourceButton = item.sourceUrl
+        ? '<a class="btn btn-source" href="' + escapeHtml(item.sourceUrl) + '" target="_blank" rel="noreferrer">Источник</a>'
+        : "";
+
+      return `
+        <article class="card">
+          ${image}
+          <div class="content">
+            <h2 class="title">${escapeHtml(item.title)}</h2>
+            <div class="meta">
+              <span class="pill">${escapeHtml(item.typeLabel)}</span>
+              <span class="pill">Qwen: ${escapeHtml(item.confidence || "medium")}</span>
+            </div>
+            <div class="tag-row">${tags}</div>
+            <p class="summary">${escapeHtml(item.description || "")}</p>
+            <div class="actions">
+              ${sourceButton}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      const items = data.items.filter(matchesFilters);
+      grid.innerHTML = items.map(createCard).join("");
+      empty.style.display = items.length ? "none" : "block";
+      stats.textContent = "Показано " + items.length + " из " + data.count;
+      renderFilterChips();
+    }
+
+    searchInput.addEventListener("input", (event) => {
+      searchQuery = event.target.value.trim().toLowerCase();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
